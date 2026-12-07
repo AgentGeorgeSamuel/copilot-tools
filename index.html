@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which Copilot, When</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a customer-facing explainer slide from a Microsoft solution engineer
+   IDEA a routing board: two questions split any request into five lanes, the logic behind Copilot's own routing
+   PICTURE five lanes in the presenter's dark product colours; a decision tree that lights the chosen path
+   COLOUR night ground, product hues (blue, orange, pink, violet, green), Work IQ gold
+   TYPE Segoe UI with Inter fallback, four sizes
+   LAYOUT 16:9 stage scaled to fit at 900px and wider; stacked flow below that */
+:root{color-scheme:dark;--bg:#05070c;--sf:#111725;--sf2:#161e2f;--ink:#eaeef5;--mute:#a9b2c2;--faint:#7c879b;--line:#222a3a;--line2:#2e384c;--chat:#6ea8ff;--cowork:#ff9b57;--code:#f472b6;--auto:#a78bfa;--studio:#4fd18b;--iq:#e8c35a;--ab:#9be3b8;--gh:#c9d1d9}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 "Segoe UI Variable Text","Segoe UI",Inter,system-ui,-apple-system,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible,.card:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%);transform-origin:50% 50%;background:linear-gradient(180deg,#0d121d 0%,#090d15 100%);border:1px solid #1a2130;padding:30px 56px 18px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:18px}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;gap:32px}
+h1{margin:0;font-size:50px;line-height:1.05;letter-spacing:-.02em;font-weight:700}
+.lede{margin:10px 0 0;font-size:18px;color:var(--mute);max-width:1000px}
+.lede b{color:var(--ink);font-weight:600}
+.hr{display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+.meta{font-size:14px;color:var(--faint)}
+.bar{display:flex;gap:8px;align-items:center}
+.tabs{display:flex;gap:4px;padding:4px;background:#0f1522;border:1px solid var(--line);border-radius:12px}
+.tabs button{padding:9px 16px;border-radius:9px;font-size:15px;color:var(--mute);font-weight:500;white-space:nowrap}
+.tabs button:hover{color:var(--ink);background:#172033}
+.tabs button{transition:background .2s,color .2s,box-shadow .2s,transform .15s}
+.tabs button:active{transform:translateY(1px)}
+.tabs button[aria-selected=true]{background:linear-gradient(180deg,#2e3c5b,#1f2a40);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 2px 0 #070a11,0 6px 12px -6px rgba(0,0,0,.8)}
+.fs{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:#0f1522;display:grid;place-items:center;color:var(--mute)}
+.fs:hover{color:#fff;border-color:var(--line2)}
+.fs svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+main{min-height:0;position:relative}
+.view{height:100%}
+.view[hidden]{display:none!important}
+.lbl{font-size:13px;color:var(--faint);font-weight:600;margin:13px 0 4px}
+.ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c);flex:none}
+.ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* overview */
+#v-overview{display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px}
+.groups{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+.grp{font-size:14px;color:var(--mute)}
+.grp b{color:var(--ink);font-weight:600;margin-right:6px}
+.grp.me{grid-column:1/5}
+.grp.org{grid-column:5/6}
+.grp i{display:block;height:9px;margin-top:6px;border:1.5px solid var(--line2);border-bottom:0;border-radius:5px 5px 0 0}
+.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;min-height:0}
+.card{--rx:0deg;--ry:0deg;--lift:0px;--sc:1;position:relative;display:flex;flex-direction:column;border:1px solid color-mix(in srgb,var(--c) 24%,var(--line));border-radius:16px;padding:16px 18px 14px;cursor:pointer;overflow:hidden;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--c) 10%,#161d2c) 0%,color-mix(in srgb,var(--c) 5%,var(--sf)) 60%,color-mix(in srgb,var(--c) 3%,#0d121c) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -2px 0 rgba(0,0,0,.28),0 3px 0 #070a11,0 14px 24px -14px rgba(0,0,0,.85);
+  transform:perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(var(--lift)) scale(var(--sc));
+  transition:transform .55s cubic-bezier(.34,1.56,.64,1),box-shadow .35s,opacity .3s,border-color .3s,background .35s;will-change:transform}
+.card.tilting{transition:transform .12s ease-out,box-shadow .35s,opacity .3s,border-color .3s,background .35s}
+.card:hover{--lift:-5px;border-color:color-mix(in srgb,var(--c) 55%,var(--line));box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 -2px 0 rgba(0,0,0,.28),0 5px 0 #070a11,0 22px 34px -14px rgba(0,0,0,.9)}
+.card:active{--sc:.975}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(380px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.1),transparent 45%);opacity:0;transition:opacity .3s}
+.card:hover::after,.card.on::after{opacity:1}
+.cards.focus .card:not(.on){--lift:8px;--sc:.965;opacity:.45;box-shadow:inset 0 2px 8px rgba(0,0,0,.45),0 1px 0 #070a11}
+.cards.focus .card:not(.on):hover{--lift:3px;opacity:.7}
+.cards.focus .card.on{--lift:-16px;--sc:1.04;z-index:2;border-color:var(--c);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--c) 24%,#1c2436) 0%,color-mix(in srgb,var(--c) 9%,var(--sf)) 45%,color-mix(in srgb,var(--c) 4%,#0c111b) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -3px 0 rgba(0,0,0,.35),inset 0 0 0 1px color-mix(in srgb,var(--c) 40%,transparent),0 2px 0 color-mix(in srgb,var(--c) 70%,#000),0 7px 0 color-mix(in srgb,var(--c) 32%,#05070c),0 30px 54px -12px color-mix(in srgb,var(--c) 58%,transparent),0 44px 76px -26px rgba(0,0,0,.95)}
+.cards.focus .card.on:active{--sc:1.01}
+.ic{transition:transform .5s cubic-bezier(.34,1.56,.64,1),box-shadow .3s,background .3s}
+.card.on .ic,.leaf.on .ic{transform:scale(1.14) rotate(-6deg);background:color-mix(in srgb,var(--c) 28%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 50%,transparent),0 8px 18px -4px color-mix(in srgb,var(--c) 65%,transparent)}
+.shine::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.17) 48%,rgba(255,255,255,.05) 56%,transparent 70%);transform:translateX(-110%);animation:shine .9s ease-out var(--sd,.12s) forwards}
+@keyframes shine{to{transform:translateX(110%)}}
+.rip{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;pointer-events:none;z-index:3;background:radial-gradient(circle,color-mix(in srgb,var(--c) 60%,transparent),transparent 70%);transform:scale(0);opacity:.9;animation:rip .7s ease-out forwards}
+@keyframes rip{to{transform:scale(30);opacity:0}}
+.ch{display:flex;align-items:center;gap:10px}
+.verb{font-size:13px;font-weight:700;color:#0a0e16;background:var(--c);padding:3px 11px;border-radius:999px;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(0,0,0,.25),0 2px 0 color-mix(in srgb,var(--c) 40%,#000)}
+.new{margin-left:auto;font-size:13px;font-weight:600;color:var(--c);border:1px solid var(--c);padding:1px 9px;border-radius:999px}
+.card h2{margin:12px 0 0;font-size:22px;line-height:1.15;color:var(--c);font-weight:700;letter-spacing:-.01em}
+.sub{font-size:13.5px;color:var(--faint);margin-top:3px}
+.back{font-size:18.5px;line-height:1.25;font-weight:600;color:#fff}
+.card ul,.side ul{margin:0;padding:0;list-style:none;display:grid;gap:5px}
+.side ul{gap:8px}
+.card li,.side li{font-size:14.5px;line-height:1.38;padding-left:14px;position:relative;color:#d9dfe9}
+.card li::before,.side li::before{content:"";position:absolute;left:0;top:.56em;width:5px;height:5px;border-radius:50%;background:var(--c)}
+.runs{margin:0;font-size:14px;line-height:1.4;color:var(--mute)}
+.not{margin:12px 0 0;font-size:13.5px;line-height:1.4;color:var(--mute);font-style:italic}
+.go{font-style:normal;font-size:13.5px;font-weight:600;color:var(--gc);border-bottom:1px solid currentColor;white-space:nowrap}
+.ft{margin-top:auto;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--c) 18%,var(--line));display:grid;gap:8px}
+.lic{font-size:13px;color:var(--mute);line-height:1.4}
+.st{justify-self:start;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;border:1px solid;white-space:nowrap}
+.st.ga{color:#7ee0a6;border-color:#2f6b4a;background:#10251a}
+.st.fr{color:#ffd27a;border-color:#6b5524;background:#261e0c}
+/* decide */
+.dec{display:grid;grid-template-columns:350px minmax(0,1fr);gap:30px;height:100%}
+.jobs{display:flex;flex-direction:column;min-height:0}
+.jobs .lbl{margin-top:0}
+#jobs{display:grid;gap:5px}
+.job{display:flex;align-items:center;gap:10px;text-align:left;padding:8px 14px;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--sf);font-size:15px;line-height:1.3;color:#d9dfe9;transition:background .2s,border-color .2s}
+.job:hover{border-color:var(--line2);background:var(--sf2)}
+.job .dot{width:8px;height:8px;border-radius:50%;background:var(--line2);flex:none}
+.job{box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 2px 0 #070a11;transition:background .2s,border-color .2s,box-shadow .2s,transform .2s}
+.job:hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 3px 0 #070a11}
+.job:active{transform:translateY(1px);box-shadow:inset 0 2px 5px rgba(0,0,0,.45)}
+.job[aria-pressed=true]{border-color:var(--jc);background:color-mix(in srgb,var(--jc) 14%,#0d121d);color:#fff;transform:translateY(1px);box-shadow:inset 0 2px 9px rgba(0,0,0,.55),inset 0 0 0 1px color-mix(in srgb,var(--jc) 35%,transparent),0 0 20px -6px color-mix(in srgb,var(--jc) 65%,transparent)}
+.job[aria-pressed=true] .dot{background:var(--jc);box-shadow:0 0 8px var(--jc)}
+.route{margin:auto 0 0;padding-top:14px;font-size:13.5px;color:var(--faint);line-height:1.45}
+.dr{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:30px;min-height:0}
+.tw{min-height:0;perspective:1500px;perspective-origin:50% 35%}
+.tree{--bx:7deg;--by:0deg;transform-style:preserve-3d;transform:rotateX(var(--bx)) rotateY(var(--by));transition:transform .7s cubic-bezier(.2,.8,.2,1);position:relative;display:grid;grid-template-columns:150px 210px 160px 236px minmax(0,1fr);grid-template-rows:repeat(5,minmax(0,1fr));column-gap:26px;row-gap:10px;height:100%}
+#wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:visible}
+.tree.track{transition:transform .18s ease-out}
+.tree::before{content:"";position:absolute;inset:-14px -14px -10px;border-radius:18px;pointer-events:none;border:1px solid #1a2235;background:radial-gradient(ellipse 70% 60% at 55% 45%,rgba(110,168,255,.06),transparent 70%),repeating-linear-gradient(0deg,rgba(255,255,255,.028) 0 1px,transparent 1px 34px),repeating-linear-gradient(90deg,rgba(255,255,255,.028) 0 1px,transparent 1px 34px),#0a0f19;box-shadow:0 30px 60px -30px rgba(0,0,0,.9);transform:translateZ(-30px)}
+#wires path{fill:none;stroke-linecap:round}
+#wires .groove{stroke:#070a11;stroke-width:6}
+#wires .idle{stroke:#2a3346;stroke-width:1.6}
+#wires .glow{stroke-width:13;opacity:.17}
+#wires .body{stroke-width:3.4}
+#wires .hi{stroke:#fff;stroke-width:1.1;opacity:.5}
+#wires .draw{animation:draw .34s ease-out var(--d,0ms) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.nd{--z:0px;--y:0px;--s:1;transform:translateZ(var(--z)) translateY(var(--y)) scale(var(--s));position:relative;z-index:1;align-self:center;transition:transform .5s cubic-bezier(.34,1.56,.64,1),box-shadow .3s,opacity .3s,border-color .2s,background .3s}
+.q{font-size:17px;font-weight:700;line-height:1.2;padding:14px;border-radius:12px;border:1.5px solid #3a4560;background:#0f1522;text-align:center}
+#q1{grid-column:1;grid-row:1/6;cursor:pointer}
+#q2{grid-column:3;grid-row:1/5}
+.pill{display:block;width:100%;text-align:left;font-size:15px;line-height:1.3;padding:10px 14px;border-radius:12px;border:1px solid var(--line2);background:var(--sf);color:#dfe5ee}
+.pill:hover{border-color:#4a5672}
+#a-me{grid-column:2;grid-row:1/5}
+#a-many{grid-column:2;grid-row:5}
+#a-chat{grid-column:4;grid-row:1}
+#a-cowork{grid-column:4;grid-row:2}
+#a-code{grid-column:4;grid-row:3}
+#a-auto{grid-column:4;grid-row:4}
+.leaf{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--c) 30%,var(--line));background:color-mix(in srgb,var(--c) 7%,var(--sf));grid-column:5}
+.leaf .ic{width:36px;height:36px}
+.leaf b{display:block;font-size:17px;color:var(--c);line-height:1.2}
+.leaf small{display:block;font-size:13px;color:var(--mute);line-height:1.35}
+#l-chat{grid-row:1}
+#l-cowork{grid-row:2}
+#l-code{grid-row:3}
+#l-auto{grid-row:4}
+#l-studio{grid-row:5}
+/* tree depth: keycap nodes */
+.q,.pill,.leaf{box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -2px 0 rgba(0,0,0,.3),0 4px 0 #070a11,0 12px 20px -10px rgba(0,0,0,.85)}
+.q,.pill{background:linear-gradient(180deg,#19212f,#0f1522)}
+.leaf{overflow:hidden;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 12%,#19212f),color-mix(in srgb,var(--c) 5%,#0f1522))}
+.q[title]:hover,.pill:hover,.leaf:hover{--y:-2px;--z:10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 -2px 0 rgba(0,0,0,.3),0 6px 0 #070a11,0 18px 26px -10px rgba(0,0,0,.9)}
+.q[title]:active,.pill:active,.leaf:active{--y:3px;--z:0px;transition-duration:.08s;box-shadow:inset 0 2px 5px rgba(0,0,0,.45),0 1px 0 #070a11,0 4px 8px -4px rgba(0,0,0,.6)}
+.q.on{--y:-3px;--z:20px;border-color:#d5dbe6;background:linear-gradient(180deg,#252f44,#141b2a);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -2px 0 rgba(0,0,0,.35),0 5px 0 #3a4560,0 18px 28px -10px rgba(213,219,230,.3)}
+.pill.on{--y:-4px;--z:28px;color:#fff;border-color:var(--pc);background:linear-gradient(180deg,color-mix(in srgb,var(--pc) 30%,#1b2335),color-mix(in srgb,var(--pc) 10%,#0f1522));box-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 0 -2px 0 rgba(0,0,0,.35),0 5px 0 color-mix(in srgb,var(--pc) 42%,#06080d),0 20px 32px -10px color-mix(in srgb,var(--pc) 58%,transparent)}
+.leaf.on{--y:-6px;--z:40px;--s:1.05;border-color:var(--c);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 34%,#1b2335),color-mix(in srgb,var(--c) 11%,#0f1522));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -3px 0 rgba(0,0,0,.35),inset 0 0 0 1px var(--c),0 6px 0 color-mix(in srgb,var(--c) 48%,#06080d),0 26px 46px -10px color-mix(in srgb,var(--c) 68%,transparent)}
+.nd.on:active{--y:1px;--z:12px;--s:.99}
+.tree.walk .nd.dim{opacity:.42;--y:3px;--z:0px;--s:.97;box-shadow:inset 0 2px 7px rgba(0,0,0,.5),0 1px 0 #070a11}
+.tree.walk .nd.dim:hover{opacity:.75}
+.nd.pop{animation:pop .62s cubic-bezier(.34,1.56,.64,1) var(--d,0ms) backwards}
+@keyframes pop{0%{transform:translateZ(0) translateY(5px) scale(.93)}55%{transform:translateZ(64px) translateY(-12px) scale(1.08)}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.why{border:1px solid var(--line);background:linear-gradient(180deg,#141b2a,var(--sf));border-radius:14px;padding:16px 22px;min-height:148px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 3px 0 #070a11;transition:border-color .4s,box-shadow .4s}
+.why.tint{border-color:color-mix(in srgb,var(--wc) 45%,var(--line));box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 3px 0 #070a11,0 20px 38px -18px color-mix(in srgb,var(--wc) 60%,transparent)}
+.why.swap{animation:rise .45s cubic-bezier(.2,.8,.2,1) var(--wd,0ms) backwards}
+.why h3{margin:0;font-size:19px;font-weight:600;line-height:1.3}
+.why .to{color:var(--wc);white-space:nowrap}
+.why p{margin:7px 0 0;font-size:15.5px;line-height:1.5;color:#d3d9e4;max-width:1040px}
+.why p.alt{color:var(--mute);font-size:14.5px}
+/* compare */
+.cmpw{height:100%;overflow:auto;padding-top:8px}
+.cmp{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:14.5px}
+.cmp col.d{width:170px}
+.cmp th,.cmp td{padding:13px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);line-height:1.38;transition:opacity .2s,background .2s}
+.cmp thead th{padding:0 6px 10px;border-bottom:1px solid var(--line2);font-weight:400}
+.cmp thead button{display:flex;align-items:center;gap:10px;width:100%;padding:6px 8px;border-radius:10px;text-align:left}
+.cmp thead button{transition:transform .4s cubic-bezier(.34,1.56,.64,1),box-shadow .3s,background .3s}
+.cmp thead button:hover{background:#131b2b}
+.cmp thead button[aria-pressed=true]{transform:translateY(-3px);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 22%,#1b2335),color-mix(in srgb,var(--c) 7%,#0f1522));box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 0 color-mix(in srgb,var(--c) 42%,#06080d),0 16px 26px -10px color-mix(in srgb,var(--c) 58%,transparent)}
+.cmp thead b{font-size:17px;color:var(--c);line-height:1.2}
+.cmp thead .ic{width:34px;height:34px}
+.cmp tbody th{font-weight:600;color:var(--mute);font-size:14px}
+.cmp tbody tr:hover td,.cmp tbody tr:hover th{background:#0f1726}
+.cmp tr.key td{font-weight:600;color:#fff;font-size:15.5px}
+.vp{display:inline-block;font-size:13px;font-weight:700;color:#0a0e16;background:var(--c);padding:2px 11px;border-radius:999px}
+.cmp.spot td:not(.s),.cmp.spot thead th:not(.s):not(:first-child){opacity:.28}
+.cmp td.s{background:color-mix(in srgb,var(--c) 8%,transparent)}
+/* confuse */
+.cf{display:grid;grid-template-columns:350px minmax(0,1fr);gap:30px;height:100%}
+.cfl{display:flex;flex-direction:column}
+.cfl .lbl{margin-top:0}
+#pairs{display:grid;gap:6px;align-content:start}
+.pr{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 14px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--sf);font-size:15px;color:#d9dfe9}
+.pr:hover{border-color:var(--line2)}
+.pr{box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 2px 0 #070a11;transition:background .2s,border-color .2s,box-shadow .2s,transform .2s}
+.pr:hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 3px 0 #070a11}
+.pr:active{transform:translateY(1px)}
+.pr[aria-pressed=true]{border-color:#cfd6e4;background:#0d121d;color:#fff;transform:translateY(1px);box-shadow:inset 0 2px 9px rgba(0,0,0,.55),0 0 18px -8px rgba(213,219,230,.5)}
+.dots{display:flex;flex:none}
+.dots i{width:11px;height:11px;border-radius:50%;border:2px solid var(--sf)}
+.dots i+i{margin-left:-4px}
+.pd{border:1px solid var(--line);background:var(--sf);border-radius:16px;padding:24px 30px;display:flex;flex-direction:column;gap:18px;overflow:auto}
+.pd-h{font-size:22px;font-weight:700;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.pd-h .vs{color:var(--faint);font-weight:500;font-size:17px}
+.test .lbl{margin:0 0 4px}
+.tq{font-size:34px;line-height:1.15;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+.sides{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.side{border-radius:14px;padding:20px 24px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 12%,#121a29),color-mix(in srgb,var(--c) 5%,#0d1320));border:1px solid color-mix(in srgb,var(--c) 32%,var(--line));box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 4px 0 #070a11,0 16px 28px -16px color-mix(in srgb,var(--c) 55%,transparent)}
+.pd.swap>*{animation:rise .45s cubic-bezier(.2,.8,.2,1) backwards}
+.pd.swap>:nth-child(2){animation-delay:50ms}
+.pd.swap>:nth-child(3){animation-delay:100ms}
+.pd.swap>:nth-child(4){animation-delay:150ms}
+.pd.swap>:nth-child(5){animation-delay:200ms}
+.side h3{margin:0 0 12px;font-size:18px;color:var(--c)}
+.side li{font-size:16.5px}
+.side .ex{margin:16px 0 0;font-size:15.5px;color:var(--mute);font-style:italic}
+.rule{font-size:26px;line-height:1.3;font-weight:600;color:#fff;text-wrap:balance}
+.rule span{color:var(--c)}
+.ov{margin:0;font-size:15.5px;color:#cfd6e2;line-height:1.5;padding:13px 18px;border-radius:12px;background:#0d131f;border:1px dashed #303a52}
+.ov b{color:#fff}
+/* footer */
+.fb{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-top:12px;border-top:1px solid var(--line)}
+.iq{display:flex;align-items:center;gap:12px;font-size:14.5px;color:var(--mute)}
+.iqp{flex:none;font-size:13px;font-weight:700;color:#14110a;background:var(--iq);padding:3px 11px;border-radius:999px;white-space:nowrap}
+.src{font-size:13px;color:var(--faint);text-align:right}
+/* flow layout below 900px */
+body.flow{overflow:auto;height:auto}
+.flow .stage{position:relative;left:auto;top:auto;transform:none!important;width:auto;height:auto;border:0;padding:24px max(16px,4vw) 28px;display:block}
+.flow .hd{flex-direction:column;align-items:stretch;gap:16px}
+.flow .hr{align-items:stretch}
+.flow h1{font-size:clamp(30px,7vw,42px)}
+.flow .lede{font-size:16px}
+.flow .bar{flex-wrap:wrap}
+.flow .tabs{flex:1;flex-wrap:wrap}
+.flow .tabs button{flex:1 1 auto;min-height:40px}
+.flow .fs{display:none}
+.flow main{margin-top:22px}
+.flow .view{height:auto}
+.flow .groups{display:none}
+.flow .cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.flow .dec,.flow .cf{grid-template-columns:minmax(0,1fr);gap:18px}
+.flow #jobs,.flow #pairs{display:flex;flex-wrap:wrap}
+.flow .tw{overflow-x:auto;padding-bottom:8px}
+.flow .tree{min-width:1010px;height:460px;--bx:0deg}
+.flow .tree::before{transform:none}
+.flow .cmpw{overflow-x:auto}
+.flow .cmp{min-width:940px}
+.flow .fb{flex-direction:column;align-items:flex-start;margin-top:26px}
+.flow .src{text-align:left}
+.flow .iq{align-items:flex-start}
+.flow .route{margin-top:10px}
+@media(max-width:600px){
+.flow .sides{grid-template-columns:minmax(0,1fr)}
+.flow .tq{font-size:24px}
+.flow .pd{padding:18px}
+.flow .cmp{min-width:0;table-layout:auto}
+.flow .cmp thead{display:none}
+.flow .cmp tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}
+.flow .cmp th,.flow .cmp td{display:flex;gap:12px;border:0;padding:4px 0}
+.flow .cmp tbody th{color:#fff;font-size:15px}
+.flow .cmp td::before{content:attr(data-l);flex:0 0 7.5em;color:var(--c);font-weight:600;font-size:13.5px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <header class="hd">
+    <div>
+      <h1>Which Copilot, When</h1>
+      <p class="lede">Five surfaces, five different jobs. The test isn’t capability: it’s <b>who the work is for</b> and <b>what you want back</b>.</p>
+    </div>
+    <div class="hr">
+      <div class="meta">Microsoft 365 Copilot, November 2026</div>
+      <div class="bar">
+        <nav class="tabs" role="tablist" aria-label="Views">
+          <button role="tab" data-v="overview" id="t-overview">Overview</button>
+          <button role="tab" data-v="decide" id="t-decide">Decide</button>
+          <button role="tab" data-v="compare" id="t-compare">Compare</button>
+          <button role="tab" data-v="confuse" id="t-confuse">Don’t confuse</button>
+        </nav>
+        <button class="fs" id="fs" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="view" id="v-overview" aria-label="Overview">
+      <div class="groups" aria-hidden="true">
+        <div class="grp me"><b>For you.</b>Works as you or beside you, ordered by how much you hand over →<i></i></div>
+        <div class="grp org"><b>For everyone.</b>An organisation platform<i></i></div>
+      </div>
+      <div class="cards" id="cards"></div>
+    </section>
+
+    <section class="view" id="v-decide" aria-label="Decide" hidden>
+      <div class="dec">
+        <div class="jobs">
+          <div class="lbl">Start from a job</div>
+          <div id="jobs"></div>
+          <p class="route">Microsoft says Copilot will soon route a request to Chat, Cowork or Code on its own. This tree is the logic behind that choice.</p>
+        </div>
+        <div class="dr">
+          <div class="tw"><div class="tree" id="tree"></div></div>
+          <div class="why" id="why" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="v-compare" aria-label="Compare" hidden>
+      <div class="cmpw"><table class="cmp" id="cmp"></table></div>
+    </section>
+
+    <section class="view" id="v-confuse" aria-label="Don't confuse" hidden>
+      <div class="cf">
+        <div class="cfl">
+          <div class="lbl">The pairs people mix up</div>
+          <div id="pairs"></div>
+          <p class="route">Each test is one question you can ask a customer in the room. Press 1 to 4 to switch views.</p>
+        </div>
+        <div class="pd" id="pd" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="fb">
+    <div class="iq"><span class="iqp">Work IQ</span><span>The intelligence layer under all five: files, email, meetings, chats and business apps, always within each person’s permissions.</span></div>
+    <div class="src">Sources: Microsoft Learn (Cowork, Code, Autopilot, Agent Builder); Microsoft Copilot blog, 25 Sep and 17 Nov 2026</div>
+  </footer>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const ORDER=['chat','cowork','code','auto','studio'];
+const T={
+chat:{name:'Copilot Chat',short:'Chat',sub:'Microsoft 365 Copilot, in every app',verb:'Ask',c:'--chat',
+ back:'An answer or a draft, in seconds',
+ use:['One task, one turn, inside the app you’re already in','Summarise, draft, rewrite, recap, find','Interrogate the doc, deck or workbook you have open'],
+ runs:'Seconds to minutes. You drive every turn and review as you go.',
+ not:'Not when the job spans many steps, or has to finish without you.',go:'cowork',
+ lic:'Included in the M365 Copilot licence. Copilot Chat covers the entry tier.',st:'ga',stt:'Generally available',
+ leaf:'seconds, you drive every turn',ex:'Summarise this RFP and list the open questions.'},
+cowork:{name:'Copilot Cowork',short:'Cowork',sub:'In Copilot Home, next to Chat',verb:'Delegate',c:'--cowork',
+ back:'A finished deliverable, in minutes to hours',
+ use:['An outcome spanning many steps, apps and files','Meeting packs, RFP responses, contract comparisons at scale','It should send, schedule and file for you, after your approval'],
+ runs:'Plans, executes and pauses at approval checkpoints. Runs in the cloud; approve from your phone.',
+ not:'Not when you’ll need the same thing again next week.',go:'code',
+ lic:'Usage-based Copilot Credits on top of the licence. Admins set spend limits.',st:'ga',stt:'Generally available',
+ leaf:'minutes to hours, you approve',ex:'Build tomorrow’s QBR pack from the account’s mail, notes and pipeline, then send it to the team.'},
+code:{name:'Copilot Code',short:'Code',sub:'New Code tab in the Copilot app',verb:'Build',c:'--code',isNew:true,
+ back:'A working app, dashboard or script',
+ use:['You need a tracker, dashboard, form or internal tool','Turn a data export into something people can click','Scripts, data transforms and scheduled automations'],
+ runs:'Builds with a live preview, on your device or in a cloud sandbox. Apps publish into your tenant.',
+ not:'Not for a one-off deliverable: that’s a job, not a tool.',go:'cowork',
+ lic:'Usage-based Copilot Credits. Same technology as GitHub Copilot.',st:'fr',stt:'Frontier, GA announced',
+ leaf:'a tool you keep and share',ex:'Build a renewal tracker my team can update every day.'},
+auto:{name:'Autopilot',short:'Autopilot',sub:'Formerly Microsoft Scout',verb:'Hire',c:'--auto',
+ back:'Follow-through that keeps going without you',
+ use:['Watch channels and inboxes; chase open commitments','Recurring routines that run without a prompt','A project that must pick up again days later'],
+ runs:'Always on in the cloud, with its own identity, memory and computer. Keeps working with your laptop shut.',
+ not:'Not when many people need it to run the same way.',go:'studio',
+ lic:'Usage-based Copilot Credits under an admin spend policy. One per person.',st:'fr',stt:'Frontier, US customers first',
+ leaf:'always on, its own identity',ex:'Own the quarterly supplier review: schedule it, prep it, chase every stakeholder.'},
+studio:{name:'Copilot Studio',short:'Studio',sub:'Plus Agent Builder, its lite version',verb:'Deploy',c:'--studio',
+ back:'An agent the whole organisation uses',
+ use:['One process, many people, the same way every time','Triggered by system events, not someone’s inbox','Needs its own identity, ALM and an audit trail'],
+ runs:'A persistent service, not a session. Runs unattended once published, in Teams, Copilot or your site.',
+ not:'Not for one person’s job; the build cost won’t pay back.',go:'auto',
+ lic:'Copilot Credits at organisation level, prepaid or pay-as-you-go.',st:'ga',stt:'Generally available',
+ leaf:'a governed service for everyone',ex:'One HR policy agent for every employee that raises a ticket when it can’t answer.'}
+};
+const EXTRA={ab:{name:'Agent Builder',short:'Agent Builder',c:'--ab'},gh:{name:'GitHub Copilot',short:'GitHub Copilot',c:'--gh'}};
+const X=k=>T[k]||EXTRA[k];
+const col=k=>`var(${X(k).c})`;
+const IC={
+chat:'<path d="M4 5.5h16A1.5 1.5 0 0 1 21.5 7v9a1.5 1.5 0 0 1-1.5 1.5h-9.5L6 21v-3.5H4A1.5 1.5 0 0 1 2.5 16V7A1.5 1.5 0 0 1 4 5.5z"/><path d="M7 10h10M7 13.5h6"/>',
+cowork:'<path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4"/><path d="M9 14l2.2 2.2L15.5 12"/>',
+code:'<path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5M13.5 4.5l-3 15"/>',
+auto:'<path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4.5v4h-4"/><circle cx="12" cy="12" r="2.2"/>',
+studio:'<circle cx="12" cy="5" r="2.2"/><circle cx="5" cy="18" r="2.2"/><circle cx="19" cy="18" r="2.2"/><path d="M11 7 6 16M13 7l5 9M7.2 18h9.6"/>'
+};
+const icon=k=>`<span class="ic" style="--c:${col(k)}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg></span>`;
+
+/* ---------- overview ---------- */
+const cardsEl=$('cards');
+cardsEl.innerHTML=ORDER.map(k=>{const t=T[k];return `<article class="card" data-k="${k}" tabindex="0" style="--c:${col(k)}">
+<div class="ch">${icon(k)}<span class="verb">${t.verb}</span>${t.isNew?'<span class="new">New</span>':''}</div>
+<h2>${t.name}</h2><div class="sub">${t.sub}</div>
+<div class="lbl">You get back</div><div class="back">${t.back}</div>
+<div class="lbl">Use when</div><ul>${t.use.map(u=>`<li>${u}</li>`).join('')}</ul>
+<div class="lbl">How it runs</div><p class="runs">${t.runs}</p>
+<p class="not">${t.not} <button class="go" data-go="${t.go}" style="--gc:${col(t.go)}">Try ${T[t.go].short} →</button></p>
+<div class="ft"><span class="lic">${t.lic}</span><span class="st ${t.st}">${t.stt}</span></div></article>`}).join('');
+const RM=matchMedia('(prefers-reduced-motion: reduce)'),FINE=matchMedia('(hover: hover) and (pointer: fine)');
+const replay=(el,cls)=>{el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)};
+document.addEventListener('animationend',e=>{const n=e.animationName;if(n==='pop'||n==='shine')e.target.classList.remove(n);if(n==='rip')e.target.remove()});
+let focusK=null;
+const cardOf=k=>cardsEl.querySelector(`.card[data-k="${k}"]`);
+function paintFocus(){cardsEl.classList.toggle('focus',!!focusK);for(const c of cardsEl.children)c.classList.toggle('on',c.dataset.k===focusK);if(focusK&&!RM.matches)replay(cardOf(focusK),'shine')}
+function ripple(card,x,y){if(RM.matches)return;const r=card.getBoundingClientRect(),s=document.createElement('span');s.className='rip';
+  s.style.left=(x==null?50:(x-r.left)/r.width*100)+'%';s.style.top=(y==null?50:(y-r.top)/r.height*100)+'%';card.appendChild(s)}
+function pick(k,x,y){const c=cardOf(k);c.classList.remove('tilting');c.dataset.lock=performance.now()+500;focusK=focusK===k?null:k;ripple(c,x,y);paintFocus()}
+cardsEl.addEventListener('click',e=>{const g=e.target.closest('.go');if(g){e.stopPropagation();focusK=null;pick(g.dataset.go);return}const c=e.target.closest('.card');if(c)pick(c.dataset.k,e.clientX,e.clientY)});
+cardsEl.addEventListener('keydown',e=>{const c=e.target.closest('.card');if(c&&e.target===c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(c.dataset.k)}});
+cardsEl.addEventListener('pointermove',e=>{if(RM.matches||!FINE.matches)return;const c=e.target.closest('.card');if(!c)return;
+  const r=c.getBoundingClientRect(),px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;
+  if(!(performance.now()<+(c.dataset.lock||0)))c.classList.add('tilting');
+  c.style.setProperty('--ry',((px-.5)*9).toFixed(2)+'deg');c.style.setProperty('--rx',((.5-py)*7).toFixed(2)+'deg');
+  c.style.setProperty('--mx',(px*100).toFixed(1)+'%');c.style.setProperty('--my',(py*100).toFixed(1)+'%')});
+cardsEl.addEventListener('pointerout',e=>{const c=e.target.closest('.card');if(!c||c.contains(e.relatedTarget))return;c.classList.remove('tilting');c.style.setProperty('--rx','0deg');c.style.setProperty('--ry','0deg')});
+
+/* ---------- decide ---------- */
+const JOBS=[
+{t:'Recap the doc I have open',k:'chat',why:'One turn, inside the app you’re in. You want an answer back in seconds and you’ll steer the next question yourself.',alt:'Why not Cowork? There’s nothing to execute. Handing it off would be slower than the answer.'},
+{t:'Rewrite this email in my tone',k:'chat',why:'A single draft you’ll review right away. Nothing to plan, nothing to remember afterwards.',alt:'Why not Cowork? Cowork earns its keep when it also sends, schedules and files.'},
+{t:'Build tomorrow’s meeting pack',k:'cowork',why:'Many sources (mail, notes, pipeline), several steps, and one finished deliverable by morning. You approve before anything is sent.',alt:'Why not Chat? You’d be stitching six turns together yourself. If you need this pack every week, look at Autopilot.'},
+{t:'Compare 200 contracts to our master',k:'cowork',why:'Scale with a finish line: the output is one comparison memo. Hand it over and review the result.',alt:'Why not Code? You need the memo once, not a contract-comparison app.'},
+{t:'A renewal tracker my team updates',k:'code',why:'You want a tool, not a document: something people open, type into and update every day, shared like a file and hosted in your tenant.',alt:'Why not Cowork? A report goes stale the day it’s sent. The team needs something live.'},
+{t:'Turn this CSV export into a dashboard',k:'code',why:'The result is software. Code builds it with a live preview you can refine and revert, then publish to your organisation.',alt:'Why not Chat? A chart in a reply is a picture. Code gives you a dashboard people can use.'},
+{t:'Merge my local exports every morning',k:'code',why:'Fixed steps on files in a folder on your device. Code automations run on your device, on a schedule.',alt:'Why not Autopilot? It runs in the cloud and can’t reach your local folders.'},
+{t:'Watch my inbox hourly, unprompted',k:'auto',why:'No finish line and no prompt. It watches, decides what matters and follows up, in the cloud, even with your laptop shut.',alt:'Why not Cowork? A scheduled prompt is a timer. Autopilot keeps context between runs and acts on it.'},
+{t:'Chase open actions from my meetings',k:'auto',why:'Follow-through across weeks needs memory of who promised what. Autopilot keeps that context and checks with you in Teams when an action needs approval.',alt:'Why not Code? Chasing people takes judgement, not a script.'},
+{t:'One helpdesk agent for all staff',k:'studio',why:'Many people, identical answers, every time. It needs its own identity, ALM, analytics and an audit trail.',alt:'Why not Autopilot? Autopilot is one person’s teammate. This serves thousands the same way.'},
+{t:'Act when a loan application lands',k:'studio',why:'Started by a system event, not someone’s inbox, and it must run unattended the same way for every case.',alt:'Why not Cowork? No one is there to start it or approve each step. It has to be a published, governed service.'}
+];
+const PATH={chat:['me','chat'],cowork:['me','cowork'],code:['me','code'],auto:['me','auto'],studio:['many',null]};
+const A2={chat:'An answer or a draft, now',cowork:'A finished piece of work',code:'A tool I’ll reuse or share',auto:'Follow-through that keeps going'};
+const jobsEl=$('jobs'),tree=$('tree'),whyEl=$('why');
+jobsEl.innerHTML=JOBS.map((j,i)=>`<button class="job" data-i="${i}" aria-pressed="false" style="--jc:${col(j.k)}"><span class="dot"></span>${j.t}</button>`).join('');
+tree.innerHTML=`<svg id="wires" aria-hidden="true"></svg>
+<div class="nd q" id="q1" title="Start again">Who is it for?</div>
+<button class="nd pill" id="a-me" style="--pc:#d5dbe6">Me, or my team</button>
+<button class="nd pill" id="a-many" style="--pc:var(--studio)">Many people, the same way</button>
+<div class="nd q" id="q2">What do you want back?</div>
+${['chat','cowork','code','auto'].map(k=>`<button class="nd pill" id="a-${k}" style="--pc:${col(k)}">${A2[k]}</button>`).join('')}
+${ORDER.map(k=>`<button class="nd leaf" id="l-${k}" style="--c:${col(k)}">${icon(k)}<span><b>${T[k].name}</b><small>${T[k].verb}: ${T[k].leaf}</small></span></button>`).join('')}`;
+const wires=$('wires');
+const EDGES=[['q1','a-me'],['q1','a-many'],['a-me','q2'],['q2','a-chat'],['q2','a-cowork'],['q2','a-code'],['q2','a-auto'],['a-chat','l-chat'],['a-cowork','l-cowork'],['a-code','l-code'],['a-auto','l-auto'],['a-many','l-studio']];
+let who='me',want='cowork',job=2,prevOn=new Set();
+const DEPTH={q1:0,'a-me':1,'a-many':1,q2:2,'a-chat':3,'a-cowork':3,'a-code':3,'a-auto':3,'l-chat':4,'l-cowork':4,'l-code':4,'l-auto':4,'l-studio':2};
+let routeEl=null,tokEl=null,routeLen=0,tokStart=0,tokDelay=0,tokRAF=0;
+const ease=f=>f<.5?2*f*f:1-((-2*f+2)**2)/2;
+function tick(now){tokRAF=0;if(!routeEl||!tokEl||!routeEl.isConnected||$('v-decide').hidden||RM.matches)return;
+  const dur=Math.max(1500,routeLen*2.4),t=now-tokStart-tokDelay;let vis=false;
+  if(t>=0){const f=(t%(dur+700))/dur;if(f<=1){const p=routeEl.getPointAtLength(routeLen*ease(f));tokEl.setAttribute('transform',`translate(${p.x} ${p.y})`);vis=true}}
+  tokEl.setAttribute('visibility',vis?'visible':'hidden');tokRAF=requestAnimationFrame(tick)}
+const leafOf=()=>who==='many'?'studio':(who==='me'&&want)?want:null;
+function onSet(){const s=new Set(['q1']);if(who){s.add('a-'+who);if(who==='many')s.add('l-studio');else{s.add('q2');if(want){s.add('a-'+want);s.add('l-'+want)}}}return s}
+function nextSet(){if(!who)return['a-me','a-many'];if(who==='me'&&!want)return['a-chat','a-cowork','a-code','a-auto'];return[]}
+function drawWires(fresh,tOf){
+  const W=tree.offsetWidth,H=tree.offsetHeight;if(!W||!H)return;
+  const on=onSet(),L=leafOf(),c=L?getComputedStyle(document.documentElement).getPropertyValue(X(L).c).trim():'#d5dbe6';
+  wires.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const bx=id=>{const e=$(id);return{x:e.offsetLeft,y:e.offsetTop,w:e.offsetWidth,h:e.offsetHeight}};
+  const seg=(A,B)=>{const x1=A.x+A.w,y1=A.y+A.h/2,x2=B.x,y2=B.y+B.h/2,m=(x1+x2)/2;return `C${m} ${y1} ${m} ${y2} ${x2} ${y2}`};
+  let low='',top='';
+  for(const [a,b] of EDGES){const A=bx(a),B=bx(b),d=`M${A.x+A.w} ${A.y+A.h/2}${seg(A,B)}`,lit=on.has(a)&&on.has(b);
+    low+=`<path class="groove" d="${d}"/>`;
+    if(lit){const nw=!!(fresh&&fresh.has(b)&&!RM.matches);
+      top+=`<g class="lit${nw?' new':''}" style="--d:${nw?tOf(b):0}ms"><path class="glow" d="${d}" style="stroke:${c}"/><path class="body" d="${d}" style="stroke:${c}"/><path class="hi" d="${d}" transform="translate(0 -1)"/></g>`}
+    else low+=`<path class="idle" d="${d}"/>`}
+  let rd='';
+  if(L){const ids=who==='many'?['q1','a-many','l-studio']:['q1','a-me','q2','a-'+want,'l-'+want];
+    ids.forEach((id,i)=>{const B=bx(id);if(!i){rd=`M${B.x+B.w} ${B.y+B.h/2}`;return}rd+=seg(bx(ids[i-1]),B);if(i<ids.length-1)rd+=`L${B.x+B.w} ${B.y+B.h/2}`})}
+  wires.innerHTML=low+top+(rd?`<path class="route" d="${rd}" style="stroke:none"/><g class="tok" visibility="hidden"><circle r="12" fill="${c}" opacity=".25"/><circle r="5.5" fill="${c}"/><circle r="2.6" fill="#fff"/></g>`:'');
+  for(const g of wires.querySelectorAll('.lit.new')){const ps=g.querySelectorAll('path'),len=ps[0].getTotalLength();for(const p of ps){p.style.strokeDasharray=len;p.style.strokeDashoffset=len;p.classList.add('draw')}}
+  routeEl=wires.querySelector('.route');tokEl=wires.querySelector('.tok');routeLen=routeEl?routeEl.getTotalLength():0;
+  if(fresh&&fresh.size){tokStart=performance.now();tokDelay=Math.max(...[...fresh].map(tOf))+520}
+  if(routeEl&&!RM.matches&&!tokRAF)tokRAF=requestAnimationFrame(tick);
+}
+function paintWhy(delay){
+  const L=leafOf();let h;
+  if(job!==null){const j=JOBS[job];h=`<h3>“${j.t}” <span class="to" style="--wc:${col(j.k)}">→ ${T[j.k].name}</span></h3><p>${j.why}</p><p class="alt">${j.alt}</p>`}
+  else if(L){const t=T[L];h=`<h3><span class="to" style="--wc:${col(L)}">${t.name}</span>: ${t.back}</h3><p>${t.runs}</p><p class="alt">Example: “${t.ex}”</p>`}
+  else if(who==='me')h='<h3>Next: what do you want back?</h3><p class="alt">Four personal surfaces, four different results. Pick the one you’d be happiest to receive.</p>';
+  else h='<h3>Pick a job on the left, or walk the tree</h3><p class="alt">Two questions route any request: who is it for, and what do you want back?</p>';
+  whyEl.innerHTML=h;
+  whyEl.classList.toggle('tint',!!L);if(L)whyEl.style.setProperty('--wc',col(L));
+  if(!RM.matches){whyEl.style.setProperty('--wd',Math.min(delay||0,380)+'ms');replay(whyEl,'swap')}
+}
+function paintTree(all){
+  const on=onSet(),nx=new Set(nextSet());
+  const fresh=all?new Set(on):new Set([...on].filter(id=>!prevOn.has(id)));prevOn=on;
+  const base=fresh.size?Math.min(...[...fresh].map(id=>DEPTH[id])):0,tOf=id=>Math.max(0,DEPTH[id]-base)*130;
+  tree.classList.toggle('walk',!!who);
+  for(const n of tree.querySelectorAll('.nd')){const o=on.has(n.id);n.classList.toggle('on',o);n.classList.toggle('dim',!o&&!nx.has(n.id));
+    if(o&&fresh.has(n.id)&&!RM.matches){n.style.setProperty('--d',(tOf(n.id)+150)+'ms');replay(n,'pop');
+      if(n.classList.contains('leaf')){n.style.setProperty('--sd',(tOf(n.id)+450)+'ms');replay(n,'shine')}}}
+  for(const b of jobsEl.children)b.setAttribute('aria-pressed',String(+b.dataset.i===job));
+  paintWhy(fresh.size?Math.max(...[...fresh].map(tOf)):0);drawWires(fresh,tOf);
+}
+jobsEl.addEventListener('click',e=>{const b=e.target.closest('.job');if(!b)return;const i=+b.dataset.i;if(job===i){job=null;who=null;want=null}else{job=i;[who,want]=PATH[JOBS[i].k]}paintTree(job!==null)});
+tree.addEventListener('click',e=>{const n=e.target.closest('.nd');if(!n)return;const id=n.id;job=null;
+  if(id==='q1'){who=null;want=null}
+  else if(id==='a-me'){who='me';want=null}
+  else if(id==='a-many'){who='many';want=null}
+  else if(id.startsWith('a-')){who='me';want=id.slice(2)}
+  else if(id.startsWith('l-')){[who,want]=PATH[id.slice(2)]}
+  else return;
+  paintTree()});
+const treeRO=new ResizeObserver(()=>drawWires());treeRO.observe(tree);
+const tw=tree.parentElement;
+tw.addEventListener('pointermove',e=>{if(RM.matches||!FINE.matches||document.body.classList.contains('flow'))return;const r=tw.getBoundingClientRect(),px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;
+  tree.classList.add('track');tree.style.setProperty('--by',((px-.5)*5).toFixed(2)+'deg');tree.style.setProperty('--bx',(7-(py-.5)*5).toFixed(2)+'deg')});
+tw.addEventListener('pointerleave',()=>{tree.classList.remove('track');tree.style.removeProperty('--bx');tree.style.removeProperty('--by')});
+
+/* ---------- compare ---------- */
+const ROWS=[
+['The verb',ORDER.map(k=>T[k].verb)],
+['You get back',['An answer or a draft','A finished deliverable','A working app, dashboard or script','Follow-through that keeps going','An agent the organisation uses']],
+['Who drives',['You, every turn','You set the goal; it plans; you approve checkpoints','You describe and refine; it writes and runs the code','It acts on its own, within limits you set','A maker designs it once; users or events start it']],
+['How long it lives',['Seconds to minutes','Minutes to hours','As long as the tool is useful','Always on: days, weeks','A persistent service']],
+['Where it runs',['In the app you’re in','In the cloud, across Microsoft 365','Your device or a cloud sandbox; apps on Copilot Managed Runtime','In the cloud, on its own computer','The Copilot Studio service']],
+['Acts as',['You','You, with approval before it sends','You; shared apps governed in your tenant','Its own Entra identity, with a named manager','Its own Entra Agent ID per agent']],
+['Who benefits',['You','You','You, and whoever you share it with','You','Everyone it’s published to']],
+['Licence',['Included in M365 Copilot','Usage-based Copilot Credits','Usage-based Copilot Credits','Usage-based Copilot Credits','Copilot Credits at org level']],
+['Status, Nov 2026',['Generally available','Generally available','Frontier; GA announced for the coming weeks','Frontier from 17 Nov; eligible US customers first','Generally available']]
+];
+const cmp=$('cmp');
+cmp.innerHTML=`<colgroup><col class="d">${ORDER.map(()=>'<col>').join('')}</colgroup>
+<thead><tr><th></th>${ORDER.map((k,i)=>`<th data-i="${i}" style="--c:${col(k)}"><button data-i="${i}" aria-pressed="false">${icon(k)}<b>${T[k].name}</b></button></th>`).join('')}</tr></thead>
+<tbody>${ROWS.map((r,ri)=>`<tr${ri===1?' class="key"':''}><th scope="row">${r[0]}</th>${r[1].map((v,i)=>`<td data-i="${i}" data-l="${T[ORDER[i]].short}" style="--c:${col(ORDER[i])}">${ri===0?`<span class="vp">${v}</span>`:v}</td>`).join('')}</tr>`).join('')}</tbody>`;
+let spot=null;
+cmp.querySelector('thead').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;spot=spot===i?null:i;
+  cmp.classList.toggle('spot',spot!==null);
+  for(const c of cmp.querySelectorAll('[data-i]'))if(c.tagName!=='BUTTON')c.classList.toggle('s',+c.dataset.i===spot);
+  for(const x of cmp.querySelectorAll('thead button'))x.setAttribute('aria-pressed',String(+x.dataset.i===spot))});
+
+/* ---------- don't confuse ---------- */
+const PAIRS=[
+{a:'chat',b:'cowork',test:'Will one reply do?',
+ A:['You want an answer, summary or draft right now','You’ll steer each turn yourself','It lives in the doc, deck or workbook you have open'],
+ B:['You want it done, not discussed','Many steps across mail, calendar, files and Teams','You’d rather approve checkpoints than drive'],
+ rule:['Chat answers.','Cowork delivers.'],exA:'Summarise this contract’s termination clauses.',exB:'Compare our 40 vendor contracts against the master and email legal a gap memo.',
+ ov:'Both start from the same composer in Home, and Copilot can suggest moving a complex request over to Cowork.'},
+{a:'cowork',b:'code',test:'Do you need the result once, or a tool you’ll open again?',
+ A:['The output is a deliverable: doc, deck, memo, sent mail, booked meeting','The job ends when it’s delivered','It works across your Microsoft 365 apps for you'],
+ B:['The output is software: app, dashboard, tracker, script','You iterate on a live preview, with versions you can revert','You publish it to your organisation or keep it in a GitHub repo'],
+ rule:['Cowork delivers a result.','Code delivers a tool.'],exA:'Turn this week’s meeting notes into a status report and send it to the steering group.',exB:'Build a status dashboard the steering group can open any day.',
+ ov:'Cowork can build a simple app as part of a task. Switch to Code when the software itself is the product.'},
+{a:'cowork',b:'auto',test:'Does the work have a finish line?',
+ A:['A bounded job you hand over and then review','Context lives in that task’s conversation','It acts when you direct it, with approval before sensitive steps'],
+ B:['A standing responsibility: watch, chase, repeat','Remembers your people, projects and commitments across weeks','Acts on its own within limits you set, and checks with you in Teams'],
+ rule:['Cowork finishes a job.','Autopilot holds a responsibility.'],exA:'Prepare the board pack for Thursday.',exB:'Keep the board pack on track every quarter and chase whoever is late.',
+ ov:'Cowork can also run a scheduled prompt. Choose Autopilot when the work needs memory and follow-through, not just a timer.'},
+{a:'code',b:'auto',an:'Code automation',bn:'Autopilot routine',test:'Is it a script, or a judgement call?',
+ A:['Fixed steps: transform files, refresh data, run a script','Runs on your device, on a schedule or when you start it','Can work in a local project folder'],
+ B:['Needs judgement: who to chase, what changed, what matters','Runs in the cloud, even with your laptop shut','Can’t reach your local folders or apps'],
+ rule:['Code runs a script on your machine.','Autopilot makes judgement calls in the cloud.'],exA:'Every morning at 8, merge the new CSV exports in my reports folder.',exB:'Every Friday, find commitments made in my meetings and chase anything overdue.',
+ ov:'Both run on a schedule. The difference is where they run, and whether each run needs thinking.'},
+{a:'auto',b:'studio',test:'Whose agent is it?',
+ A:['Yours: one per person','Learns your people, responsibilities and recurring commitments','Set up in minutes; nothing to build or publish'],
+ B:['The organisation’s: one design, many users','Same behaviour every time, started by users or system events','Environments, ALM, analytics and an Entra Agent ID per agent'],
+ rule:['Autopilot works for you.','Studio works for everyone.'],exA:'Follow up on everything from my client meetings this week.',exB:'An onboarding agent every new joiner gets on day one.',
+ ov:'Both carry their own Entra identity and show up in IT’s governance. One works for a person; the other is a service for everyone.'},
+{a:'code',b:'studio',test:'An app people use, or an agent that serves them?',
+ A:['Screens people click, type into and update: tracker, form, dashboard','Built by you in an afternoon, shared like a document','Hosted on Copilot Managed Runtime in your tenant'],
+ B:['A conversational or autonomous agent with knowledge, tools and workflows','Published to Teams, Microsoft 365 Copilot or a website','A governed lifecycle across environments'],
+ rule:['Code builds screens people use.','Studio builds agents that serve them.'],exA:'A team tracker for open audit observations.',exB:'An audit-query agent that answers branch staff and logs follow-ups.',
+ ov:'Copilot Managed Runtime hosts apps built in Cowork, Code and Studio, so the line is the job, not where it’s hosted.'},
+{a:'ab',b:'studio',test:'A quick agent for a few people, or a governed service?',
+ A:['Q&A over SharePoint and connectors, built in minutes','For you or a small team','Included in the Microsoft 365 Copilot licence'],
+ B:['Triggers, workflows, multi-agent, custom tools','Organisation-wide, with ALM and analytics','Billed in Copilot Credits'],
+ rule:['Agent Builder for a few people.','Studio for the organisation.'],exA:'An agent that answers questions from our product playbooks.',exB:'A claims-intake agent that routes each case to the right team.',
+ ov:'Agent Builder is Copilot Studio’s lite experience. When an agent outgrows it, copy it into full Copilot Studio.'},
+{a:'code',b:'gh',test:'Is shipping software your job?',
+ A:['You think in outcomes, not implementation','Small, purpose-built solutions for you and your team','Lives in the Copilot app; no IDE needed'],
+ B:['Professional developers in VS Code, the CLI and GitHub','Production codebases, pull requests, reviews and CI','The same underlying technology, built for engineers'],
+ rule:['Code is for knowledge workers.','GitHub Copilot is for engineers.'],exA:'Build a loan EMI calculator our relationship managers can use.',exB:'Refactor the loan-origination service and open a pull request.',
+ ov:'Code connects to GitHub, so a developer can pick up an app a team started and take it further.'}
+];
+const pairsEl=$('pairs'),pd=$('pd');
+const nmS=(p,s)=>s==='a'?(p.an||X(p.a).short):(p.bn||X(p.b).short);
+const nmL=(p,s)=>s==='a'?(p.an||X(p.a).name):(p.bn||X(p.b).name);
+pairsEl.innerHTML=PAIRS.map((p,i)=>`<button class="pr" data-i="${i}" aria-pressed="false"><span class="dots"><i style="background:${col(p.a)}"></i><i style="background:${col(p.b)}"></i></span>${nmS(p,'a')} vs ${nmS(p,'b')}</button>`).join('');
+const side=(k,n,L,ex)=>`<div class="side" style="--c:${col(k)}"><h3>Pick ${n} when</h3><ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul><p class="ex">“${ex}”</p></div>`;
+let pi=1;
+function paintPair(){const p=PAIRS[pi],a=nmL(p,'a'),b=nmL(p,'b');
+  pd.innerHTML=`<div class="pd-h"><span style="color:${col(p.a)}">${a}</span><span class="vs">vs</span><span style="color:${col(p.b)}">${b}</span></div>
+<div class="test"><div class="lbl">The test</div><div class="tq">${p.test}</div></div>
+<div class="sides">${side(p.a,a,p.A,p.exA)}${side(p.b,b,p.B,p.exB)}</div>
+<div class="rule"><span style="--c:${col(p.a)}">${p.rule[0]}</span> <span style="--c:${col(p.b)}">${p.rule[1]}</span></div>
+<p class="ov"><b>Where they overlap.</b> ${p.ov}</p>`;
+  if(!RM.matches)replay(pd,'swap');
+  for(const x of pairsEl.children)x.setAttribute('aria-pressed',String(+x.dataset.i===pi))}
+pairsEl.addEventListener('click',e=>{const b=e.target.closest('.pr');if(b){pi=+b.dataset.i;paintPair()}});
+
+/* ---------- views, keys, fit ---------- */
+const VIEWS=['overview','decide','compare','confuse'];
+const tabs=[...document.querySelectorAll('.tabs button')];
+let cur='overview';
+function setView(v,push){
+  if(!VIEWS.includes(v))v='overview';cur=v;
+  for(const x of VIEWS)$('v-'+x).hidden=x!==v;
+  for(const b of tabs)b.setAttribute('aria-selected',String(b.dataset.v===v));
+  if(push&&location.hash!=='#'+v)location.hash=v;
+  if(v==='decide')requestAnimationFrame(()=>paintTree(true));
+}
+for(const b of tabs)b.addEventListener('click',()=>setView(b.dataset.v,true));
+addEventListener('hashchange',()=>setView(location.hash.slice(1)));
+addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  const n=+e.key;if(n>=1&&n<=4){setView(VIEWS[n-1],true);return}
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const i=VIEWS.indexOf(cur)+(e.key==='ArrowRight'?1:-1);if(i>=0&&i<VIEWS.length)setView(VIEWS[i],true)}
+  if(e.key==='Escape'){focusK=null;paintFocus();spot=null;cmp.classList.remove('spot')}
+});
+const st=$('stage');
+function fit(){
+  const w=innerWidth,h=innerHeight,flow=w<900;
+  document.body.classList.toggle('flow',flow);
+  st.style.transform=flow?'':`translate(-50%,-50%) scale(${Math.min(w/1600,h/900)})`;
+  drawWires();
+}
+addEventListener('resize',fit);
+$('fs').addEventListener('click',()=>{try{const d=document;if(d.fullscreenElement)d.exitFullscreen();else{const r=d.documentElement.requestFullscreen();if(r&&r.catch)r.catch(()=>{})}}catch(err){}});
+fit();
+paintTree();
+paintPair();
+setView(location.hash.slice(1));
+}
+</script>
+</body>
+</html>
